@@ -1,0 +1,134 @@
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h4 class="mb-0 text-primary">
+                        <i class="fa fa-road me-2"></i>{{ isEditing() ? 'Edit Trip' : 'Post a New Trip' }}
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Loading State -->
+                    <div *ngIf="loading()" class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+
+                    <!-- Error Message -->
+
+
+                    <!-- Form -->
+                    <form [formGroup]="tripForm" (ngSubmit)="onSubmit()" *ngIf="!loading()">
+                        <!-- Route Section -->
+                        <h5 class="mb-3 text-muted border-bottom pb-2">Route Details</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">DEPARTURE CITY</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i
+                                            class="fa fa-map-marker-alt text-success"></i></span>
+                                    <input type="text" class="form-control" formControlName="villeDepart"
+                                        placeholder="e.g., Paris" [class.is-invalid]="isFieldInvalid('villeDepart')">
+                                </div>
+                                <div class="invalid-feedback d-block" *ngIf="isFieldInvalid('villeDepart')">
+                                    Departure city is required
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">ARRIVAL CITY</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i
+                                            class="fa fa-map-marker text-danger"></i></span>
+                                    <input type="text" class="form-control" formControlName="villeArrivee"
+                                        placeholder="e.g., Lyon" [class.is-invalid]="isFieldInvalid('villeArrivee')">
+                                </div>
+                                <div class="invalid-feedback d-block" *ngIf="isFieldInvalid('villeArrivee')">
+                                    Arrival city is required
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Schedule Section -->
+                        <h5 class="mb-3 text-muted border-bottom pb-2">Schedule & Price</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">DATE & TIME</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i
+                                            class="fa fa-calendar-alt text-primary"></i></span>
+                                    <input type="datetime-local" class="form-control" formControlName="dateHeure"
+                                        [class.is-invalid]="isFieldInvalid('dateHeure')">
+                                </div>
+                                <div class="invalid-feedback d-block" *ngIf="isFieldInvalid('dateHeure')">
+                                    Valid future date and time required
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">PRICE PER SEAT (€)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i
+                                            class="fa fa-euro-sign text-warning"></i></span>
+                                    <input type="number" class="form-control" formControlName="prixParPlace" min="0"
+                                        step="0.5" [class.is-invalid]="isFieldInvalid('prixParPlace')">
+                                </div>
+                                <div class="invalid-feedback d-block" *ngIf="isFieldInvalid('prixParPlace')">
+                                    Price must be greater than 0
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Vehicle Section -->
+                        <h5 class="mb-3 text-muted border-bottom pb-2">Vehicle & Seats</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-8">
+                                <label class="form-label fw-bold small">SELECT VEHICLE</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i
+                                            class="fa fa-car text-secondary"></i></span>
+                                    <select class="form-select" formControlName="voitureId"
+                                        [class.is-invalid]="isFieldInvalid('voitureId')">
+                                        <option value="" disabled>Choose a vehicle...</option>
+                                        <option *ngFor="let v of vehicles()" [value]="v.id">
+                                            {{ v.marque }} {{ v.modele }} ({{ v.immatriculation }})
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="invalid-feedback d-block" *ngIf="isFieldInvalid('voitureId')">
+                                    Please select a vehicle
+                                </div>
+                                <div *ngIf="vehicles().length === 0" class="form-text text-warning">
+                                    <i class="fa fa-exclamation-triangle me-1"></i> You need to add a vehicle first.
+                                    <a routerLink="/my-vehicles" class="text-decoration-none">Manage Vehicles</a>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">AVAILABLE SEATS</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fa fa-users text-info"></i></span>
+                                    <input type="number" class="form-control" formControlName="placesDisponibles"
+                                        min="1" max="8" [class.is-invalid]="isFieldInvalid('placesDisponibles')">
+                                </div>
+                                <div class="invalid-feedback d-block" *ngIf="isFieldInvalid('placesDisponibles')">
+                                    1-8 seats allowed
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="d-flex justify-content-end gap-3 pt-3 border-top">
+                            <button type="button" class="btn btn-light" (click)="cancel()">
+                                Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary px-4"
+                                [disabled]="tripForm.invalid || loading()">
+                                <i class="fa fa-paper-plane me-2"></i>
+                                {{ isEditing() ? 'Update Trip' : 'Post Trip' }}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

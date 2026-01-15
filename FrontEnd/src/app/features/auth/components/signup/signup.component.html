@@ -1,0 +1,142 @@
+<div class="signup-container d-flex align-items-center justify-content-center min-vh-100 bg-light py-5">
+    <div class="card shadow-lg border-0" style="max-width: 500px; width: 100%;">
+        <div class="card-body p-5">
+            <div class="text-center mb-4">
+                <div class="icon-circle bg-primary text-white mb-3 mx-auto">
+                    <i class="fa fa-user-plus fa-2x"></i>
+                </div>
+                <h2 class="fw-bold text-dark">Create Account</h2>
+                <p class="text-muted">Join our community today</p>
+            </div>
+
+            <form [formGroup]="signupForm" (ngSubmit)="onSubmit()">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold">FIRST NAME</label>
+                        <input type="text" class="form-control bg-light" formControlName="prenom" placeholder="John"
+                            [class.is-invalid]="isFieldInvalid('prenom')">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold">LAST NAME</label>
+                        <input type="text" class="form-control bg-light" formControlName="nom" placeholder="Doe"
+                            [class.is-invalid]="isFieldInvalid('nom')">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">EMAIL ADDRESS</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="fa fa-envelope text-muted"></i>
+                        </span>
+                        <input type="email" class="form-control bg-light border-start-0 ps-0" formControlName="email"
+                            placeholder="name@example.com" [class.is-invalid]="isFieldInvalid('email')">
+                    </div>
+                    <div class="invalid-feedback d-block" *ngIf="isFieldInvalid('email')">
+                        Please enter a valid email address
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">PHONE NUMBER</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="fa fa-phone text-muted"></i>
+                        </span>
+                        <input type="tel" class="form-control bg-light border-start-0 ps-0" formControlName="telephone"
+                            placeholder="0123456789" [class.is-invalid]="isFieldInvalid('telephone')">
+                    </div>
+                    <div class="invalid-feedback d-block" *ngIf="isFieldInvalid('telephone')">
+                        Please enter a valid 10-digit phone number
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">PASSWORD</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="fa fa-lock text-muted"></i>
+                        </span>
+                        <input [type]="showPassword ? 'text' : 'password'"
+                            class="form-control bg-light border-start-0 ps-0 border-end-0" formControlName="password"
+                            placeholder="Create a password" [class.is-invalid]="isFieldInvalid('password')">
+                        <span class="input-group-text bg-light border-start-0 cursor-pointer"
+                            (click)="togglePassword()">
+                            <i class="fa" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
+                        </span>
+                    </div>
+                    <div class="invalid-feedback d-block" *ngIf="isFieldInvalid('password')">
+                        Password must be at least 6 characters
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">CONFIRM PASSWORD</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="fa fa-lock text-muted"></i>
+                        </span>
+                        <input type="password" class="form-control bg-light border-start-0 ps-0"
+                            formControlName="confirmPassword" placeholder="Confirm your password"
+                            [class.is-invalid]="isFieldInvalid('confirmPassword') || (signupForm.errors?.['passwordMismatch'] && signupForm.get('confirmPassword')?.touched)">
+                    </div>
+                    <div class="invalid-feedback d-block"
+                        *ngIf="signupForm.errors?.['passwordMismatch'] && signupForm.get('confirmPassword')?.touched">
+                        Passwords do not match
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-bold">I WANT TO BE A</label>
+                    <div class="d-flex gap-3">
+                        <div class="form-check card-radio flex-grow-1">
+                            <input class="form-check-input d-none" type="radio" name="userType" id="passenger"
+                                value="PASSENGER" formControlName="userType">
+                            <label class="form-check-label w-100 p-3 border rounded text-center cursor-pointer"
+                                for="passenger"
+                                [class.border-primary]="signupForm.get('userType')?.value === 'PASSENGER'"
+                                [class.bg-primary-subtle]="signupForm.get('userType')?.value === 'PASSENGER'">
+                                <i class="fa fa-user mb-2 d-block fa-lg"></i>
+                                Passenger
+                            </label>
+                        </div>
+                        <div class="form-check card-radio flex-grow-1">
+                            <input class="form-check-input d-none" type="radio" name="userType" id="driver"
+                                value="DRIVER" formControlName="userType">
+                            <label class="form-check-label w-100 p-3 border rounded text-center cursor-pointer"
+                                for="driver" [class.border-primary]="signupForm.get('userType')?.value === 'DRIVER'"
+                                [class.bg-primary-subtle]="signupForm.get('userType')?.value === 'DRIVER'">
+                                <i class="fa fa-car mb-2 d-block fa-lg"></i>
+                                Driver
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4 form-check">
+                    <input type="checkbox" class="form-check-input" id="terms" formControlName="termsAccepted">
+                    <label class="form-check-label small text-muted" for="terms">
+                        I agree to the <a href="#" class="text-primary text-decoration-none">Terms of Service</a> and <a
+                            href="#" class="text-primary text-decoration-none">Privacy Policy</a>
+                    </label>
+                </div>
+
+
+
+                <button type="submit" class="btn btn-primary w-100 py-2 mb-3 rounded-pill fw-bold shadow-sm"
+                    [disabled]="signupForm.invalid || loading()">
+                    <span *ngIf="loading()" class="spinner-border spinner-border-sm me-2" role="status"
+                        aria-hidden="true"></span>
+                    {{ loading() ? 'Creating Account...' : 'Create Account' }}
+                </button>
+
+                <div class="text-center">
+                    <p class="text-muted small mb-0">
+                        Already have an account?
+                        <a routerLink="/auth/login" class="text-primary text-decoration-none fw-bold">Sign in</a>
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

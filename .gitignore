@@ -1,0 +1,30 @@
+# Backend - Spring Boot
+target/
+*.log
+.mvn/wrapper/maven-wrapper.properties
+
+# Frontend - Angular
+node_modules/
+dist/
+.angular/
+*.log
+
+# Environment & Secrets
+.env
+.env.*
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.eclipse/
+.classpath
+.project
+.settings/
+.springBeans
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,100 @@
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fa fa-ticket-alt me-2"></i>My Reservations</h2>
+        <a routerLink="/trips" class="btn btn-outline-primary">
+            <i class="fa fa-search me-2"></i>Find More Trips
+        </a>
+    </div>
+
+    @if (loading()) {
+    <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+    } @else if (reservations().length === 0) {
+    <div class="text-center py-5">
+        <div class="empty-state mb-4">
+            <i class="fa fa-calendar-times fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">No reservations yet</h4>
+            <p class="text-muted">You haven't booked any trips yet.</p>
+        </div>
+        <a routerLink="/trips" class="btn btn-primary px-4 rounded-pill">
+            Browse Available Trips
+        </a>
+    </div>
+    } @else {
+    <div class="row">
+        @for (reservation of reservations(); track reservation.id) {
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm hover-card border-0">
+                <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge"
+                            [ngClass]="getStatusClass(reservation.etat || reservation.statut || 'PENDING')">
+                            {{ reservation.etat || reservation.statut || 'PENDING' }}
+                        </span>
+                        <small class="text-muted">
+                            <i class="fa fa-clock me-1"></i>
+                            {{ reservation.dateReservation | date:'shortDate' }}
+                        </small>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="trip-route mb-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fa fa-circle text-success me-2 small"></i>
+                            <span class="fw-bold">{{ reservation.trajet?.villeDepart }}</span>
+                        </div>
+                        <div class="route-line ms-1 ps-3 border-start border-2 my-1"
+                            style="height: 20px; border-color: #dee2e6 !important;"></div>
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-map-marker-alt text-danger me-2"></i>
+                            <span class="fw-bold">{{ reservation.trajet?.villeArrivee }}</span>
+                        </div>
+                    </div>
+
+                    <div class="trip-details bg-light rounded p-3 mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted"><i class="fa fa-calendar me-2"></i>Date</span>
+                            <span class="fw-semibold">{{ reservation.trajet?.dateHeure | date:'medium' }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted"><i class="fa fa-users me-2"></i>Seats</span>
+                            <span class="fw-semibold">{{ reservation.nombrePlaces }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted"><i class="fa fa-tag me-2"></i>Total Price</span>
+                            <span class="fw-bold text-primary">{{ (reservation.trajet?.prixParPlace || 0) *
+                                (reservation.nombrePlaces || 0) | currency:'EUR' }}</span>
+                        </div>
+                    </div>
+
+                    <div class="driver-info d-flex align-items-center">
+                        <div class="avatar-circle me-2 bg-primary text-white">
+                            {{ reservation.trajet?.conducteur?.nom?.charAt(0) || 'D' }}
+                        </div>
+                        <div>
+                            <small class="d-block text-muted">Driver</small>
+                            <span class="fw-semibold">{{ reservation.trajet?.conducteur?.prenom }} {{
+                                reservation.trajet?.conducteur?.nom }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-top-0 pb-3">
+                    @if (reservation.etat !== 'ANNULEE' && reservation.statut !== 'ANNULEE') {
+                    <button class="btn btn-outline-danger w-100 rounded-pill" (click)="cancelReservation(reservation)">
+                        <i class="fa fa-times me-2"></i>Cancel Reservation
+                    </button>
+                    } @else {
+                    <button class="btn btn-secondary w-100 rounded-pill" disabled>
+                        Cancelled
+                    </button>
+                    }
+                </div>
+            </div>
+        </div>
+        }
+    </div>
+    }
+</div>
